@@ -1,0 +1,6 @@
+{
+  "name": "Dhaniel — Portofolio & CV Industrial",
+  "description": "Website portofolio pribadi, CV interaktif siap cetak, dokumentasi teknis proyek, dan latar belakang pendidikan bergaya industrial. Siap deploy ke Cloudflare Pages lewat GitHub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

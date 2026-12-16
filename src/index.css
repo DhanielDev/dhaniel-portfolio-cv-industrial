@@ -1,0 +1,434 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", sans-serif;
+  --font-sans: "Manrope", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: 80px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: #3b82f6;
+  }
+}
+
+/* Subtle architectural grid background for futuristic precision */
+.precision-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.dark .precision-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Restrained atmospheric gradient strictly for hero depth with gentle drift */
+.hero-ambient-glow {
+  background: radial-gradient(
+    ellipse 62% 55% at 78% 36%,
+    rgba(37, 99, 235, 0.1) 0%,
+    rgba(56, 189, 248, 0.04) 48%,
+    transparent 75%
+  );
+  animation: hero-glow-drift 12s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.dark .hero-ambient-glow {
+  background: radial-gradient(
+    ellipse 62% 55% at 78% 36%,
+    rgba(59, 130, 246, 0.16) 0%,
+    rgba(56, 189, 248, 0.06) 48%,
+    transparent 75%
+  );
+}
+
+@keyframes hero-glow-drift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(2%, 2.5%, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision scroll progress hairline along bottom of sticky header */
+.scroll-progress-bar {
+  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #38bdf8 100%);
+  will-change: transform;
+}
+
+/* Animated nav link underline */
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Tactile button press settle */
+.btn-tactile {
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.btn-tactile:active {
+  transform: scale(0.97);
+}
+
+/* Hero immediate mount entrance */
+@keyframes hero-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-portrait-settle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hero-enter {
+  opacity: 0;
+  animation: hero-rise 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-delay-1 {
+  animation-delay: 60ms;
+}
+.hero-delay-2 {
+  animation-delay: 140ms;
+}
+.hero-delay-3 {
+  animation-delay: 220ms;
+}
+.hero-delay-4 {
+  animation-delay: 300ms;
+}
+.hero-delay-5 {
+  animation-delay: 380ms;
+}
+
+.hero-portrait-enter {
+  opacity: 0;
+  animation: hero-portrait-settle 820ms cubic-bezier(0.16, 1, 0.3, 1) 140ms forwards;
+}
+
+/* Precision scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.reveal-delay-1 {
+  transition-delay: 70ms;
+}
+.reveal-delay-2 {
+  transition-delay: 140ms;
+}
+.reveal-delay-3 {
+  transition-delay: 210ms;
+}
+.reveal-delay-4 {
+  transition-delay: 280ms;
+}
+
+/* Staggered card entrance when switching category filters */
+@keyframes filter-card-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.filter-item-enter {
+  opacity: 0;
+  animation: filter-card-rise 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Interactive cursor-tracking spotlight on cards */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(37, 99, 235, 0.08),
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.dark .spotlight-card::before {
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(59, 130, 246, 0.14),
+    transparent 65%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Subtle diagonal sheen sweep across project thumbnails on hover */
+.image-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.image-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.14) 48%,
+    transparent 66%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .image-sheen::after {
+  transform: translate3d(120%, 0, 0);
+}
+
+/* Modal, drawer, and gallery transitions */
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawer-slide {
+  from {
+    opacity: 0.7;
+    transform: translate3d(32px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes media-fade {
+  from {
+    opacity: 0.25;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.backdrop-enter {
+  animation: backdrop-fade 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-enter {
+  animation: modal-pop 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drawer-enter {
+  animation: drawer-slide 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.media-fade-enter {
+  animation: media-fade 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth horizontal marquee ribbon (pauses on hover for readability) */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .hero-ambient-glow,
+  .hero-enter,
+  .hero-portrait-enter,
+  .filter-item-enter,
+  .backdrop-enter,
+  .modal-enter,
+  .drawer-enter,
+  .media-fade-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .image-sheen::after,
+  .spotlight-card::before {
+    display: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Clean A4 portrait print stylesheet for CV */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0b1120 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .reveal,
+  .hero-enter,
+  .hero-portrait-enter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .print-cv-sheet {
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #0b1120 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .print-cv-sheet * {
+    color: inherit;
+    border-color: rgba(11, 17, 32, 0.2) !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
