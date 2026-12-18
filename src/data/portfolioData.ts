@@ -334,7 +334,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'AUV Systems',
         'Waterproof Electronics'
       ],
-      image: '/assets/portfolio/sauvc_poolside.jpg',
+      image: '/assets/portfolio/sauvc_poolside.jpeg',
       imageAlt: 'Barelang Marine Robotic Team AUV beside the pool prior to SAUVC 2025 trials',
       imagePosition: 'center',
       gallery: [
@@ -439,7 +439,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'SolidWorks',
         'Web Dashboard'
       ],
-      image: '/assets/portfolio/esd_wiring.jpg',
+      image: '/assets/portfolio/esd_wiring.jpeg',
       imageAlt: 'Internal wiring and 4-channel relay module inside the ESD Wrist Strap monitoring unit',
       imagePosition: 'center',
       gallery: [
