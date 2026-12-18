@@ -30,40 +30,296 @@
   }
 }
 
-/* Subtle architectural grid background for futuristic precision */
+/* Subtle architectural grid overlay helper */
 .precision-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
-.dark .precision-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
-/* Restrained atmospheric gradient strictly for hero depth with gentle drift */
+/* Layered Midnight Sapphire & Cyan atmospheric gradient for hero depth */
 .hero-ambient-glow {
-  background: radial-gradient(
-    ellipse 62% 55% at 78% 36%,
-    rgba(37, 99, 235, 0.1) 0%,
-    rgba(56, 189, 248, 0.04) 48%,
-    transparent 75%
-  );
+  background:
+    radial-gradient(ellipse 64% 58% at 78% 30%, rgba(37, 99, 235, 0.14) 0%, rgba(14, 165, 233, 0.07) 48%, transparent 76%),
+    radial-gradient(ellipse 46% 42% at 15% 82%, rgba(14, 165, 233, 0.09) 0%, transparent 70%);
   animation: hero-glow-drift 12s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
 
 .dark .hero-ambient-glow {
-  background: radial-gradient(
-    ellipse 62% 55% at 78% 36%,
-    rgba(59, 130, 246, 0.16) 0%,
-    rgba(56, 189, 248, 0.06) 48%,
-    transparent 75%
-  );
+  background:
+    radial-gradient(ellipse 66% 58% at 78% 30%, rgba(37, 99, 235, 0.28) 0%, rgba(14, 165, 233, 0.13) 48%, transparent 78%),
+    radial-gradient(ellipse 48% 44% at 12% 84%, rgba(56, 189, 248, 0.12) 0%, transparent 72%);
+}
+
+/* Distinct yet harmonious per-section background gradients + engineering line/grid patterns */
+/* Hero: Dual CAD Blueprint Grid (major 112px + minor 28px sub-grid) */
+.section-slide-hero {
+  background-color: #EEF4FF;
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, 0.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(29, 78, 216, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 78, 216, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, #F4F8FF 0%, #EBF2FC 100%);
+  background-size:
+    112px 112px,
+    112px 112px,
+    28px 28px,
+    28px 28px,
+    100% 100%;
+}
+
+.dark .section-slide-hero {
+  background-color: #081020;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.085) 1px, transparent 1px),
+    linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, #081020 0%, #0C172C 100%);
+  background-size:
+    112px 112px,
+    112px 112px,
+    28px 28px,
+    28px 28px,
+    100% 100%;
+}
+
+/* 01. About Me: Deep Royal Indigo-Navy + 45deg Diagonal Technical Hatch Lines */
+.section-slide-about {
+  background-color: #EDF1FC;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(79, 70, 229, 0.048) 0 1px,
+      transparent 1px 28px
+    ),
+    radial-gradient(ellipse 58% 48% at 88% 15%, rgba(79, 70, 229, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 12% 85%, rgba(37, 99, 235, 0.065), transparent 70%),
+    linear-gradient(168deg, #EEF2FF 0%, #E5ECFB 54%, #EDF2FC 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+.dark .section-slide-about {
+  background-color: #0C1329;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(129, 140, 248, 0.06) 0 1px,
+      transparent 1px 28px
+    ),
+    radial-gradient(ellipse 60% 50% at 88% 15%, rgba(99, 102, 241, 0.16), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 12% 85%, rgba(59, 130, 246, 0.12), transparent 72%),
+    linear-gradient(168deg, #0C1329 0%, #121C3B 52%, #0D152E 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+/* 02. Portfolio & Videos: Deep Ocean Sapphire + PCB Dot-Matrix & Coordinate Guide Grid */
+.section-slide-portfolio {
+  background-color: #ECF4FC;
+  background-image:
+    radial-gradient(circle at center, rgba(29, 78, 216, 0.14) 1px, transparent 1.2px),
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 58% 46% at 16% 14%, rgba(14, 165, 233, 0.085), transparent 70%),
+    radial-gradient(ellipse 54% 48% at 86% 84%, rgba(37, 99, 235, 0.075), transparent 72%),
+    linear-gradient(168deg, #EFF6FE 0%, #E4EFFB 54%, #ECF4FC 100%);
+  background-size:
+    24px 24px,
+    120px 120px,
+    120px 120px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+.dark .section-slide-portfolio {
+  background-color: #071424;
+  background-image:
+    radial-gradient(circle at center, rgba(56, 189, 248, 0.16) 1px, transparent 1.2px),
+    linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+    radial-gradient(ellipse 60% 48% at 16% 14%, rgba(14, 165, 233, 0.16), transparent 72%),
+    radial-gradient(ellipse 55% 48% at 86% 84%, rgba(37, 99, 235, 0.14), transparent 72%),
+    linear-gradient(168deg, #071424 0%, #0B1E34 52%, #081628 100%);
+  background-size:
+    24px 24px,
+    120px 120px,
+    120px 120px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+/* 03. Educational Background: Deep Twilight Cobalt-Slate + Horizontal Ruled Engineering Lines */
+.section-slide-education {
+  background-color: #ECF1FA;
+  background-image:
+    linear-gradient(to bottom, rgba(30, 64, 175, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 56% 46% at 85% 18%, rgba(59, 130, 246, 0.08), transparent 70%),
+    radial-gradient(ellipse 48% 44% at 14% 84%, rgba(79, 70, 229, 0.06), transparent 70%),
+    linear-gradient(168deg, #EFF4FC 0%, #E5ECF7 54%, #ECF1FA 100%);
+  background-size:
+    100% 34px,
+    136px 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+.dark .section-slide-education {
+  background-color: #0A1324;
+  background-image:
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(59, 130, 246, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 58% 48% at 85% 18%, rgba(59, 130, 246, 0.14), transparent 72%),
+    radial-gradient(ellipse 50% 46% at 14% 84%, rgba(99, 102, 241, 0.1), transparent 72%),
+    linear-gradient(168deg, #0A1324 0%, #0F1C33 52%, #0A1322 100%);
+  background-size:
+    100% 34px,
+    136px 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+/* 04. Scientific Publications: Deep Charcoal Steel-Slate + Fine Isometric Cross-Mesh */
+.section-slide-publications {
+  background-color: #EAEFF6;
+  background-image:
+    repeating-linear-gradient(
+      30deg,
+      rgba(51, 65, 85, 0.045) 0 1px,
+      transparent 1px 36px
+    ),
+    repeating-linear-gradient(
+      -30deg,
+      rgba(51, 65, 85, 0.045) 0 1px,
+      transparent 1px 36px
+    ),
+    radial-gradient(ellipse 55% 45% at 18% 20%, rgba(37, 99, 235, 0.07), transparent 70%),
+    radial-gradient(ellipse 50% 44% at 84% 80%, rgba(100, 116, 139, 0.08), transparent 70%),
+    linear-gradient(168deg, #EDF1F7 0%, #E3E9F3 54%, #EAEFF6 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+.dark .section-slide-publications {
+  background-color: #0C111E;
+  background-image:
+    repeating-linear-gradient(
+      30deg,
+      rgba(148, 163, 184, 0.05) 0 1px,
+      transparent 1px 36px
+    ),
+    repeating-linear-gradient(
+      -30deg,
+      rgba(148, 163, 184, 0.05) 0 1px,
+      transparent 1px 36px
+    ),
+    radial-gradient(ellipse 58% 48% at 18% 20%, rgba(59, 130, 246, 0.11), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 84% 80%, rgba(148, 163, 184, 0.07), transparent 72%),
+    linear-gradient(168deg, #0C111E 0%, #12192B 52%, #0B101B 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+}
+
+/* 05. Curriculum Vitae: Crisp Black with Subtle White Engineering Grid */
+.section-slide-cv {
+  background-color: #F4F6F9;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.dark .section-slide-cv {
+  background-color: #07090D;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Gradient-tinted surfaces & cards */
+.surface-gradient-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 249, 255, 0.92) 100%);
+}
+
+.dark .surface-gradient-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 62%, rgba(9, 18, 34, 0.45) 100%);
+  backdrop-filter: blur(8px);
+}
+
+.surface-gradient-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 246, 255, 0.65) 100%);
+}
+
+.dark .surface-gradient-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, rgba(9, 18, 34, 0.42) 100%);
+}
+
+/* Refined sapphire-to-cyan gradient buttons & text highlights */
+.btn-gradient-primary {
+  background: linear-gradient(135deg, #2563EB 0%, #0284C7 100%);
+  box-shadow: 0 10px 24px -12px rgba(37, 99, 235, 0.55);
+}
+
+.btn-gradient-primary:hover {
+  background: linear-gradient(135deg, #1D4ED8 0%, #0369A1 100%);
+}
+
+.dark .btn-gradient-primary {
+  background: linear-gradient(135deg, #3B82F6 0%, #0EA5E9 100%);
+  box-shadow: 0 12px 26px -12px rgba(14, 165, 233, 0.5);
+}
+
+.dark .btn-gradient-primary:hover {
+  background: linear-gradient(135deg, #60A5FA 0%, #38BDF8 100%);
+}
+
+.text-gradient-hero {
+  background: linear-gradient(120deg, #0B1120 0%, #1E40AF 60%, #0284C7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient-hero {
+  background: linear-gradient(120deg, #F8FAFC 0%, #BFDBFE 58%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-accent {
+  background: linear-gradient(90deg, #1D4ED8 0%, #0284C7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient-accent {
+  background: linear-gradient(90deg, #60A5FA 0%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 @keyframes hero-glow-drift {
@@ -83,7 +339,7 @@
 
 /* Precision scroll progress hairline along bottom of sticky header */
 .scroll-progress-bar {
-  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #38bdf8 100%);
+  background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 55%, #38bdf8 100%);
   will-change: transform;
 }
 
@@ -114,9 +370,10 @@
 .btn-tactile {
   transition:
     transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 180ms ease,
+    background 180ms ease,
     border-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .btn-tactile:active {
@@ -392,8 +649,10 @@
     margin: 14mm;
   }
 
-  body {
+  body,
+  .section-slide-cv {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0b1120 !important;
   }
 

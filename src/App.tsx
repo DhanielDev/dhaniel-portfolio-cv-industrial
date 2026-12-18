@@ -1,31 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  CloudUpload,
   Eye,
   FileDown,
   Menu,
   Moon,
-  Pencil,
   Printer,
   Sun,
   X
 } from 'lucide-react';
 import {
-  clearPortfolioData,
   DEFAULT_PORTFOLIO_DATA,
-  loadPortfolioData,
-  savePortfolioData,
   type CertificationItem,
-  type PortfolioStore,
   type ProjectCategory,
   type ProjectItem
 } from './data/portfolioData';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectDocModal } from './components/ProjectDocModal';
 import { CertificatePreviewModal } from './components/CertificatePreviewModal';
-import { DeployGuideModal } from './components/DeployGuideModal';
-import { EditorDrawer } from './components/EditorDrawer';
 import { ContactModal } from './components/ContactModal';
 import {
   AnimatedMetricValue,
@@ -33,6 +25,8 @@ import {
   ScrollProgressBar
 } from './components/MotionPrimitives';
 import { downloadWebCvPdf } from './utils/downloadCvPdf';
+import { getNextImageFallback } from './utils/imageFallback';
+import { LiteYouTubePlayer, extractYouTubeId } from './components/LiteYouTubePlayer';
 
 const CATEGORIES: ProjectCategory[] = [
   'All',
@@ -45,8 +39,7 @@ const CATEGORIES: ProjectCategory[] = [
 const THEME_KEY = 'robotics_portfolio_theme_v2';
 
 export default function App() {
-  const [store, setStore] = useState<PortfolioStore>(() => DEFAULT_PORTFOLIO_DATA);
-  const [hydrated, setHydrated] = useState(false);
+  const store = DEFAULT_PORTFOLIO_DATA;
   const [isDark, setIsDark] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -54,16 +47,14 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'grid' | 'index'>('grid');
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [activeCert, setActiveCert] = useState<CertificationItem | null>(null);
-  const [deployOpen, setDeployOpen] = useState(false);
-  const [editorOpen, setEditorOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [heroImgError, setHeroImgError] = useState(false);
+  const [heroImgSrc, setHeroImgSrc] = useState(store.profile.heroImage);
   const [cvPhotoError, setCvPhotoError] = useState(false);
+  const [cvPhotoSrc, setCvPhotoSrc] = useState(store.profile.formalPhoto);
   const [generatingPdf, setGeneratingPdf] = useState(false);
 
   useEffect(() => {
-    setStore(loadPortfolioData());
-    setHydrated(true);
     try {
       const savedTheme = window.localStorage.getItem(THEME_KEY);
       if (savedTheme === 'light') {
@@ -95,16 +86,6 @@ export default function App() {
     });
   };
 
-  const handleStoreChange = (next: PortfolioStore) => {
-    setStore(next);
-    if (hydrated) savePortfolioData(next);
-  };
-
-  const handleReset = () => {
-    clearPortfolioData();
-    setStore(DEFAULT_PORTFOLIO_DATA);
-  };
-
   const handleDownloadWebCv = async () => {
     if (generatingPdf) return;
     setGeneratingPdf(true);
@@ -127,13 +108,14 @@ export default function App() {
     publications,
     education,
     certifications,
-    languages
+    languages,
+    videos
   } = store;
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9] text-[#0B1120] transition-colors duration-200 dark:bg-[#07090D] dark:text-[#F1F5F9]">
+    <div className="min-h-screen bg-gradient-to-b from-[#F4F8FF] via-[#EBF2FC] to-[#F5F9FF] text-[#0B1120] transition-colors duration-200 dark:bg-gradient-to-b dark:from-[#0B1528] dark:via-[#101F3B] dark:to-[#0A1429] dark:text-[#F1F5F9]">
       {/* TOP BAR CONTRACT: strictly 3 zones separated by gap-8 */}
-      <header className="no-print sticky top-0 z-40 border-b border-slate-900/10 bg-[#F4F6F9]/85 backdrop-blur-md dark:border-white/10 dark:bg-[#07090D]/80">
+      <header className="no-print sticky top-0 z-40 border-b border-blue-950/10 bg-[#F4F8FF]/85 backdrop-blur-md dark:border-sky-300/15 dark:bg-[#0B1528]/85">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-8 px-6 md:px-10">
           {/* Zone 1: Single wordmark text element */}
           <a
@@ -185,14 +167,14 @@ export default function App() {
             <button
               type="button"
               onClick={() => setContactOpen(true)}
-              className="btn-tactile rounded-md bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] whitespace-nowrap shrink-0 dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA]"
+              className="btn-tactile btn-gradient-primary rounded-md px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0"
             >
               Contact
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-900/15 md:hidden dark:border-white/15"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-blue-950/15 md:hidden dark:border-sky-300/20"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -204,7 +186,7 @@ export default function App() {
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-slate-900/10 bg-white px-6 py-4 md:hidden dark:border-white/10 dark:bg-[#0E1218]"
+            className="border-t border-blue-950/10 bg-white/95 px-6 py-4 md:hidden dark:border-sky-300/15 dark:bg-[#101E38]/95"
           >
             <div className="flex flex-col divide-y divide-slate-900/10 dark:divide-white/10">
               {[
@@ -231,26 +213,26 @@ export default function App() {
 
       <main id="home">
         {/* HERO SPLIT SECTION */}
-        <section className="no-print relative overflow-hidden precision-grid-bg border-b border-slate-900/10 dark:border-white/10">
+        <section className="no-print section-slide-hero relative overflow-hidden precision-grid-bg border-b border-blue-950/10 dark:border-sky-300/15">
           <div aria-hidden="true" className="hero-ambient-glow pointer-events-none absolute inset-0" />
           <div className="relative mx-auto max-w-[1280px] px-6 py-12 md:px-10 md:py-16 lg:py-20">
             <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
               {/* Left Typographic Anchor */}
               <div className="flex flex-col justify-between lg:col-span-7">
                 <div>
-                  <p className="hero-enter font-mono text-xs tracking-wide text-[#1D4ED8] dark:text-[#60A5FA]">
+                  <p className="hero-enter font-mono text-xs font-semibold tracking-wide text-gradient-accent">
                     {profile.roleTitle} · {profile.location}
                   </p>
 
-                  <h1 className="hero-enter hero-delay-1 mt-4 max-w-2xl font-display text-[clamp(2.4rem,4.8vw,4rem)] font-semibold leading-[1.04] tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
+                  <h1 className="hero-enter hero-delay-1 text-gradient-hero mt-4 max-w-2xl font-display text-[clamp(2.4rem,4.8vw,4rem)] font-semibold leading-[1.04] tracking-tight">
                     {profile.headline}
                   </h1>
 
-                  <p className="hero-enter hero-delay-2 mt-6 max-w-xl whitespace-pre-line text-base leading-relaxed text-[#475569] dark:text-slate-300">
+                  <p className="hero-enter hero-delay-2 mt-5 max-w-xl text-base leading-relaxed text-[#475569] dark:text-slate-300">
                     {profile.introParagraph}
                   </p>
 
-                  <dl className="hero-enter hero-delay-3 mt-8 grid max-w-xl grid-cols-1 gap-x-6 gap-y-4 border-t border-slate-900/10 pt-6 sm:grid-cols-2 dark:border-white/10">
+                  <dl className="hero-enter hero-delay-3 mt-7 grid max-w-xl grid-cols-1 gap-x-6 gap-y-4 border-t border-blue-950/10 pt-6 sm:grid-cols-2 dark:border-sky-300/15">
                     <div>
                       <dt className="font-mono text-xs text-[#475569] dark:text-[#94A3B8]">Education</dt>
                       <dd className="mt-0.5 text-sm font-medium text-[#0B1120] dark:text-[#F1F5F9]">
@@ -293,7 +275,7 @@ export default function App() {
                 <div className="hero-enter hero-delay-4 mt-8 flex flex-wrap items-center gap-5">
                   <a
                     href="#portfolio"
-                    className="btn-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8] whitespace-nowrap dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA]"
+                    className="btn-tactile btn-gradient-primary group inline-flex min-h-[44px] items-center gap-2 rounded-md px-6 py-3 text-sm font-semibold text-white whitespace-nowrap"
                   >
                     <span>View Portfolio</span>
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -302,7 +284,7 @@ export default function App() {
                     type="button"
                     onClick={handleDownloadWebCv}
                     disabled={generatingPdf}
-                    className="inline-flex min-h-[44px] items-center gap-2 border-b border-slate-900/30 px-1 py-2 text-sm font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-60 whitespace-nowrap dark:border-white/30 dark:text-[#F1F5F9] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
+                    className="inline-flex min-h-[44px] items-center gap-2 border-b border-blue-950/30 px-1 py-2 text-sm font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-60 whitespace-nowrap dark:border-sky-300/30 dark:text-[#F1F5F9] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
                   >
                     <FileDown className="h-4 w-4" />
                     <span>{generatingPdf ? 'Generating PDF…' : 'Download CV (PDF)'}</span>
@@ -312,17 +294,24 @@ export default function App() {
 
               {/* Right Portrait Plate (Pure Image) */}
               <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
-                <div className="hero-portrait-enter relative aspect-[3/4] w-full max-w-[380px] overflow-hidden rounded-lg border border-slate-900/15 bg-[#0B0F16] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 dark:border-white/15 dark:shadow-[0_24px_60px_-28px_rgba(59,130,246,0.3)]">
+                <div className="hero-portrait-enter relative aspect-[3/4] w-full max-w-[380px] overflow-hidden rounded-lg border border-blue-950/15 bg-[#0D1A33] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 dark:border-sky-300/20 dark:shadow-[0_24px_64px_-28px_rgba(14,165,233,0.38)]">
                   {!heroImgError ? (
                     <img
-                      src={profile.heroImage}
+                      src={heroImgSrc}
                       alt={profile.fullName}
                       referrerPolicy="no-referrer"
-                      onError={() => setHeroImgError(true)}
+                      onError={() => {
+                        const next = getNextImageFallback(heroImgSrc, profile.heroImage);
+                        if (next) {
+                          setHeroImgSrc(next);
+                        } else {
+                          setHeroImgError(true);
+                        }
+                      }}
                       className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0B0F16] p-8 text-center text-[#F1F5F9]">
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-[#0D1A33] p-8 text-center text-[#F1F5F9]">
                       <span className="font-display text-3xl font-semibold">{profile.fullName}</span>
                       <span className="mt-2 font-mono text-xs text-slate-400">{profile.roleTitle}</span>
                     </div>
@@ -332,17 +321,17 @@ export default function App() {
             </div>
 
             {/* Full-Width 4-Column KPI Row Below Split */}
-            <div className="hero-enter hero-delay-5 mt-10 grid grid-cols-2 overflow-hidden rounded-lg border border-slate-900/10 bg-white/90 backdrop-blur-sm lg:grid-cols-4 dark:border-white/10 dark:bg-[#0E1218]/90">
+            <div className="hero-enter hero-delay-5 surface-gradient-card mt-10 grid grid-cols-2 overflow-hidden rounded-lg border border-blue-950/10 backdrop-blur-sm lg:grid-cols-4 dark:border-sky-300/15">
               {profile.metrics.map((metric, idx) => (
                 <div
                   key={metric.label}
-                  className={`p-5 transition-colors duration-200 hover:bg-[#EDF1F6]/70 md:p-6 dark:hover:bg-[#141923]/80 ${
-                    idx % 2 === 1 ? 'border-l border-slate-900/10 dark:border-white/10' : ''
+                  className={`p-5 transition-colors duration-200 hover:bg-blue-50/70 md:p-6 dark:hover:bg-sky-400/10 ${
+                    idx % 2 === 1 ? 'border-l border-blue-950/10 dark:border-sky-300/15' : ''
                   } ${
-                    idx >= 2 ? 'border-t border-slate-900/10 lg:border-t-0 dark:border-white/10' : ''
-                  } ${idx === 2 ? 'lg:border-l lg:border-slate-900/10 dark:lg:border-white/10' : ''}`}
+                    idx >= 2 ? 'border-t border-blue-950/10 lg:border-t-0 dark:border-sky-300/15' : ''
+                  } ${idx === 2 ? 'lg:border-l lg:border-blue-950/10 dark:lg:border-sky-300/15' : ''}`}
                 >
-                  <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
+                  <p className="font-display text-3xl font-semibold tabular-nums tracking-tight text-gradient-accent">
                     <AnimatedMetricValue value={metric.value} />
                   </p>
                   <p className="mt-1 text-sm font-semibold text-[#0B1120] dark:text-[#F1F5F9]">
@@ -358,10 +347,10 @@ export default function App() {
         {/* WORKSPACE UTILITY TOOLBAR */}
         <section
           aria-label="Portfolio management tools"
-          className="no-print border-b border-slate-900/10 bg-white/70 dark:border-white/10 dark:bg-[#0B0E14]"
+          className="no-print surface-gradient-panel border-b border-blue-950/10 dark:border-sky-300/15"
         >
           <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-6 py-3 md:px-10">
-            <p className="font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
+            <p className="font-mono text-xs text-[#475569] dark:text-slate-300">
               Politeknik Negeri Batam · {profile.availability}
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -369,31 +358,15 @@ export default function App() {
                 type="button"
                 onClick={handleDownloadWebCv}
                 disabled={generatingPdf}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-900/15 bg-white px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-60 whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-[#3B82F6] dark:hover:text-[#60A5FA]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-blue-950/15 bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] disabled:opacity-60 whitespace-nowrap dark:border-sky-300/20 dark:bg-[#152645] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
               >
                 <FileDown className="h-3.5 w-3.5" />
                 <span>{generatingPdf ? 'Generating…' : 'Download CV PDF'}</span>
               </button>
               <button
                 type="button"
-                onClick={() => setEditorOpen(true)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-900/15 bg-white px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-[#3B82F6] dark:hover:text-[#60A5FA]"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span>Edit Data</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeployOpen(true)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-900/15 bg-white px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-[#3B82F6] dark:hover:text-[#60A5FA]"
-              >
-                <CloudUpload className="h-3.5 w-3.5" />
-                <span>Deploy Guide</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-900/15 bg-white px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-[#3B82F6] dark:hover:text-[#60A5FA]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-blue-950/15 bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] whitespace-nowrap dark:border-sky-300/20 dark:bg-[#152645] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Print CV PDF</span>
@@ -401,7 +374,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-900/15 bg-white px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#0B1120] whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-white/40"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-blue-950/15 bg-white/90 px-3 py-1.5 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#0B1120] whitespace-nowrap dark:border-sky-300/20 dark:bg-[#152645] dark:text-[#F1F5F9] dark:hover:border-sky-300/45"
                 aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
               >
                 {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
@@ -414,23 +387,23 @@ export default function App() {
         {/* MARQUEE DIVIDER RIBBON */}
         <div
           aria-hidden="true"
-          className="no-print overflow-hidden border-b border-slate-900/10 bg-[#0B1120] py-2.5 text-slate-200 dark:border-white/10 dark:bg-[#0E1218]"
+          className="no-print overflow-hidden border-b border-blue-950/15 bg-gradient-to-r from-[#0F2142] via-[#15305E] to-[#0E254B] py-2.5 text-slate-100 dark:border-sky-300/15"
         >
           <div className="marquee-track font-mono text-xs tracking-wide">
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center gap-10 pr-10">
                 <span>Underwater Robotics (AUV &amp; ROV)</span>
-                <span className="text-[#3B82F6]">·</span>
+                <span className="text-[#38BDF8]">·</span>
                 <span>Control Systems &amp; PID</span>
-                <span className="text-[#3B82F6]">·</span>
+                <span className="text-[#38BDF8]">·</span>
                 <span>ESD Monitoring &amp; Automation</span>
-                <span className="text-[#3B82F6]">·</span>
+                <span className="text-[#38BDF8]">·</span>
                 <span>Digital Work Instruction (DWI)</span>
-                <span className="text-[#3B82F6]">·</span>
+                <span className="text-[#38BDF8]">·</span>
                 <span>SolidWorks &amp; KiCad PCB</span>
-                <span className="text-[#3B82F6]">·</span>
+                <span className="text-[#38BDF8]">·</span>
                 <span>IJECE Publication 2026</span>
-                <span className="text-[#3B82F6]">·</span>
+                <span className="text-[#38BDF8]">·</span>
               </div>
             ))}
           </div>
@@ -439,41 +412,59 @@ export default function App() {
         {/* SECTION 1: ABOUT ME */}
         <section
           id="about"
-          className="no-print border-b border-slate-900/10 py-16 md:py-24 dark:border-white/10"
+          className="no-print section-slide-about border-b border-indigo-950/10 py-16 md:py-24 dark:border-indigo-300/15"
         >
           <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-            <div className="grid gap-12 lg:grid-cols-12">
+            <div className="grid gap-10 lg:grid-cols-12">
               <Reveal className="lg:col-span-4">
-                <p className="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">01. About Me</p>
+                <p className="font-mono text-xs font-semibold text-gradient-accent">01. About Me</p>
                 <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                   Profile &amp; Engineering Approach
                 </h2>
-                <p className="mt-4 text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-                  Integrating testing engineering, mechanical and electronic design, industrial electrical systems, and embedded technologies.
+                <p className="mt-4 text-sm leading-relaxed text-[#475569] dark:text-slate-300">
+                  {profile.aboutSummary}
                 </p>
               </Reveal>
 
               <div className="lg:col-span-8">
-                <Reveal delay={1} className="space-y-5 text-base leading-relaxed text-[#0B1120]/85 dark:text-slate-300">
-                  {profile.aboutParagraphs.map((para) => (
-                    <p key={para}>{para}</p>
+                {/* 2x2 Scannable Experience & Domain Cards (Replaces dense wall of paragraphs) */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {profile.aboutHighlights.map((item, idx) => (
+                    <Reveal
+                      key={item.title}
+                      delay={Math.min((idx % 2) + 1, 3) as 1 | 2 | 3}
+                      className="surface-gradient-card flex flex-col justify-between rounded-lg border border-blue-950/10 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2563EB]/45 dark:border-sky-300/15 dark:hover:border-sky-400/50"
+                    >
+                      <div>
+                        <p className="font-mono text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                          {item.tag}
+                        </p>
+                        <h3 className="mt-1.5 font-display text-lg font-semibold tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-slate-300">
+                          {item.summary}
+                        </p>
+                      </div>
+                    </Reveal>
                   ))}
-                </Reveal>
+                </div>
 
-                <div className="mt-12 divide-y divide-slate-900/10 border-y border-slate-900/10 dark:divide-white/10 dark:border-white/10">
+                {/* 3 Horizontal Core Engineering Pillars */}
+                <div className="mt-6 grid gap-4 md:grid-cols-3">
                   {profile.principles.map((p, idx) => (
                     <Reveal
                       key={p.index}
                       delay={Math.min(idx + 1, 3) as 1 | 2 | 3}
-                      className="grid gap-3 rounded-sm px-2 py-6 transition-colors duration-200 hover:bg-white/70 md:grid-cols-12 md:gap-6 dark:hover:bg-[#0E1218]/80"
+                      className="surface-gradient-panel rounded-lg border border-blue-950/10 p-5 transition-colors duration-200 hover:border-[#2563EB]/40 dark:border-sky-300/15 dark:hover:border-sky-400/45"
                     >
-                      <span className="font-mono text-sm font-semibold tabular-nums text-[#1D4ED8] md:col-span-1 dark:text-[#60A5FA]">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
                         {p.index}.
                       </span>
-                      <h3 className="font-display text-lg font-semibold tracking-tight md:col-span-4">
+                      <h3 className="mt-1.5 font-display text-base font-semibold tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
                         {p.title}
                       </h3>
-                      <p className="text-sm leading-relaxed text-[#475569] md:col-span-7 dark:text-[#94A3B8]">
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
                         {p.detail}
                       </p>
                     </Reveal>
@@ -487,12 +478,12 @@ export default function App() {
         {/* SECTION 2: PORTFOLIO & CASE STUDIES */}
         <section
           id="portfolio"
-          className="no-print border-b border-slate-900/10 py-16 md:py-24 dark:border-white/10"
+          className="no-print section-slide-portfolio border-b border-blue-950/10 py-16 md:py-24 dark:border-sky-300/15"
         >
           <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-            <Reveal className="flex flex-col justify-between gap-6 border-b border-slate-900/10 pb-8 lg:flex-row lg:items-end dark:border-white/10">
+            <Reveal className="flex flex-col justify-between gap-6 border-b border-blue-950/10 pb-8 lg:flex-row lg:items-end dark:border-sky-300/15">
               <div>
-                <p className="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">02. Portfolio &amp; Case Studies</p>
+                <p className="font-mono text-xs font-semibold text-gradient-accent">02. Portfolio &amp; Case Studies</p>
                 <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                   Selected Projects &amp; Documentation
                 </h2>
@@ -502,13 +493,13 @@ export default function App() {
               </div>
 
               {/* View Mode Toggle */}
-              <div className="flex items-center gap-1 self-start rounded-md border border-slate-900/10 bg-white p-1 lg:self-auto dark:border-white/10 dark:bg-[#0E1218]">
+              <div className="surface-gradient-card flex items-center gap-1 self-start rounded-md border border-blue-950/10 p-1 lg:self-auto dark:border-sky-300/15">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
                   className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     viewMode === 'grid'
-                      ? 'bg-[#0B1120] text-white dark:bg-[#F1F5F9] dark:text-[#07090D]'
+                      ? 'btn-gradient-primary text-white'
                       : 'text-[#475569] hover:text-[#0B1120] dark:text-[#94A3B8] dark:hover:text-white'
                   }`}
                 >
@@ -519,7 +510,7 @@ export default function App() {
                   onClick={() => setViewMode('index')}
                   className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     viewMode === 'index'
-                      ? 'bg-[#0B1120] text-white dark:bg-[#F1F5F9] dark:text-[#07090D]'
+                      ? 'btn-gradient-primary text-white'
                       : 'text-[#475569] hover:text-[#0B1120] dark:text-[#94A3B8] dark:hover:text-white'
                   }`}
                 >
@@ -537,10 +528,10 @@ export default function App() {
                     key={category}
                     type="button"
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[38px] rounded-md border px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                    className={`min-h-[38px] rounded-md border px-4 py-2 text-xs font-medium transition-all whitespace-nowrap ${
                       active
-                        ? 'border-[#2563EB] bg-[#2563EB] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
-                        : 'border-slate-900/10 bg-white text-[#475569] hover:border-[#1D4ED8]/50 hover:text-[#0B1120] dark:border-white/10 dark:bg-[#0E1218] dark:text-slate-300 dark:hover:border-[#3B82F6]/50 dark:hover:text-white'
+                        ? 'btn-gradient-primary border-transparent text-white'
+                        : 'surface-gradient-card border-blue-950/10 text-[#475569] hover:border-[#2563EB]/50 hover:text-[#0B1120] dark:border-sky-300/15 dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:text-white'
                     }`}
                   >
                     {category}
@@ -563,9 +554,9 @@ export default function App() {
                 ))}
               </div>
             ) : (
-              <div className="mt-8 overflow-x-auto rounded-lg border border-slate-900/10 bg-white dark:border-white/10 dark:bg-[#0E1218]">
+              <div className="surface-gradient-card mt-8 overflow-x-auto rounded-lg border border-blue-950/10 dark:border-sky-300/15">
                 <table className="w-full min-w-[700px] text-left text-sm">
-                  <thead className="border-b border-slate-900/10 bg-[#EDF1F6] font-mono text-xs text-[#475569] dark:border-white/10 dark:bg-[#07090D] dark:text-[#94A3B8]">
+                  <thead className="surface-gradient-panel border-b border-blue-950/10 font-mono text-xs text-[#475569] dark:border-sky-300/15 dark:text-slate-300">
                     <tr>
                       <th className="px-4 py-3 font-medium">Code</th>
                       <th className="px-4 py-3 font-medium">Project Title</th>
@@ -575,13 +566,13 @@ export default function App() {
                       <th className="px-4 py-3 text-right font-medium">Docs</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-900/10 dark:divide-white/10">
+                  <tbody className="divide-y divide-blue-950/10 dark:divide-sky-300/10">
                     {filteredProjects.map((project) => (
                       <tr
                         key={project.id}
-                        className="transition-colors hover:bg-[#F4F6F9] dark:hover:bg-[#141923]"
+                        className="transition-colors hover:bg-blue-50/70 dark:hover:bg-sky-400/10"
                       >
-                        <td className="px-4 py-4 font-mono text-xs tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">
+                        <td className="px-4 py-4 font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
                           {project.code}
                         </td>
                         <td className="px-4 py-4 font-semibold">{project.title}</td>
@@ -596,7 +587,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => setActiveProject(project)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1120] underline underline-offset-4 transition-colors hover:text-[#1D4ED8] whitespace-nowrap dark:text-[#F1F5F9] dark:hover:text-[#60A5FA]"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1120] underline underline-offset-4 transition-colors hover:text-[#1D4ED8] whitespace-nowrap dark:text-[#F1F5F9] dark:hover:text-[#38BDF8]"
                           >
                             <span>Open</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -608,29 +599,88 @@ export default function App() {
                 </table>
               </div>
             )}
+
+            {/* Video Demonstrations & Field Trials (Zero-Lag Click-to-Play) */}
+            {videos && videos.length > 0 && (
+              <div className="mt-16 border-t border-blue-950/10 pt-12 dark:border-sky-300/15">
+                <Reveal className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+                  <div>
+                    <p className="font-mono text-xs font-semibold text-gradient-accent">
+                      Field Trials &amp; Robotics Reels
+                    </p>
+                    <h3 className="mt-1.5 font-display text-2xl font-semibold tracking-tight md:text-3xl">
+                      Project Video Demonstrations
+                    </h3>
+                  </div>
+                  <p className="max-w-md text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                    Select any video thumbnail to load and play the competition trial or lab demonstration directly on the page.
+                  </p>
+                </Reveal>
+
+                <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {videos.map((vid, idx) => {
+                    const ytId = extractYouTubeId(vid.youtubeUrl);
+                    return (
+                      <Reveal
+                        key={vid.id}
+                        as="article"
+                        delay={Math.min((idx % 3) + 1, 3) as 1 | 2 | 3}
+                        className="surface-gradient-card flex flex-col overflow-hidden rounded-lg border border-blue-950/10 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/45 dark:border-sky-300/15 dark:hover:border-sky-400/50"
+                      >
+                        <div className="border-b border-blue-950/10 dark:border-sky-300/15">
+                          <LiteYouTubePlayer
+                            videoId={ytId}
+                            title={vid.title}
+                            fallbackImage={vid.fallbackImage}
+                          />
+                        </div>
+                        <div className="flex flex-1 flex-col justify-between p-5">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
+                              <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">{vid.code}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{vid.category}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="tabular-nums">{vid.year}</span>
+                            </div>
+                            <h4 className="mt-2 font-display text-lg font-semibold tracking-tight text-[#0B1120] dark:text-[#F1F5F9]">
+                              {vid.title}
+                            </h4>
+                          </div>
+                          <div className="mt-4 flex items-center justify-end border-t border-blue-950/10 pt-3 dark:border-sky-300/15">
+                            <a
+                              href={vid.youtubeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1120] transition-colors hover:text-[#1D4ED8] whitespace-nowrap dark:text-[#F1F5F9] dark:hover:text-[#38BDF8]"
+                            >
+                              <span>Watch on YouTube</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+                        </div>
+                      </Reveal>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
         {/* SECTION 3: EDUCATIONAL BACKGROUND, ORGANIZATIONS & CERTIFICATIONS */}
         <section
           id="education"
-          className="no-print border-b border-slate-900/10 py-16 md:py-24 dark:border-white/10"
+          className="no-print section-slide-education border-b border-blue-950/10 py-16 md:py-24 dark:border-sky-300/15"
         >
           <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-            <Reveal className="flex flex-col justify-between gap-4 border-b border-slate-900/10 pb-8 md:flex-row md:items-end dark:border-white/10">
+            <Reveal className="flex flex-col justify-between gap-4 border-b border-blue-950/10 pb-8 md:flex-row md:items-end dark:border-sky-300/15">
               <div>
-                <p className="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">03. Academic &amp; Qualifications</p>
+                <p className="font-mono text-xs font-semibold text-gradient-accent">03. Academic &amp; Qualifications</p>
                 <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                   Educational Background
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditorOpen(true)}
-                className="self-start text-xs font-medium text-[#475569] underline underline-offset-4 transition-colors hover:text-[#1D4ED8] md:self-auto dark:text-[#94A3B8] dark:hover:text-[#60A5FA]"
-              >
-                Edit Education History
-              </button>
             </Reveal>
 
             {/* Formal Education */}
@@ -644,12 +694,12 @@ export default function App() {
                     key={edu.id}
                     as="article"
                     delay={Math.min(index, 3) as 0 | 1 | 2 | 3}
-                    className={`rounded-lg border border-slate-900/10 bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1D4ED8]/45 md:p-8 dark:border-white/10 dark:bg-[#0E1218] dark:hover:border-[#3B82F6]/45 ${
+                    className={`surface-gradient-card rounded-lg border border-blue-950/10 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2563EB]/45 md:p-8 dark:border-sky-300/15 dark:hover:border-sky-400/50 ${
                       hasDetails ? 'grid gap-6 md:grid-cols-12' : 'flex flex-col justify-between gap-3 md:flex-row md:items-center'
                     }`}
                   >
                     <div className={hasDetails ? 'md:col-span-4' : ''}>
-                      <p className="font-mono text-xs tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">
+                      <p className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
                         0{index + 1}. · {edu.period}
                       </p>
                       <h3 className="mt-2 font-display text-xl font-semibold tracking-tight">
@@ -680,7 +730,7 @@ export default function App() {
                     )}
 
                     {hasDetails && (
-                      <div className="space-y-5 border-t border-slate-900/10 pt-5 md:col-span-8 md:border-l md:border-t-0 md:pl-8 md:pt-0 dark:border-white/10">
+                      <div className="space-y-5 border-t border-blue-950/10 pt-5 md:col-span-8 md:border-l md:border-t-0 md:pl-8 md:pt-0 dark:border-sky-300/15">
                         {edu.thesis && (
                           <div>
                             <p className="font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
@@ -711,7 +761,7 @@ export default function App() {
                             <ul className="mt-1.5 space-y-1.5 text-sm text-[#475569] dark:text-slate-300">
                               {edu.achievements.map((ach) => (
                                 <li key={ach} className="flex items-start gap-2.5">
-                                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#3B82F6]" />
+                                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
                                   <span>{ach}</span>
                                 </li>
                               ))}
@@ -736,14 +786,14 @@ export default function App() {
                     <Reveal
                       key={org.id}
                       delay={Math.min(idx + 1, 3) as 1 | 2 | 3}
-                      className="flex flex-col rounded-lg border border-slate-900/10 bg-white p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1D4ED8]/45 dark:border-white/10 dark:bg-[#0E1218] dark:hover:border-[#3B82F6]/45"
+                      className="surface-gradient-card flex flex-col rounded-lg border border-blue-950/10 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2563EB]/45 dark:border-sky-300/15 dark:hover:border-sky-400/50"
                     >
-                      <p className="font-mono text-xs tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">{org.period}</p>
+                      <p className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">{org.period}</p>
                       <h4 className="mt-2 font-display text-base font-semibold tracking-tight">{org.name}</h4>
                       <p className="mt-0.5 text-xs font-medium text-[#475569] dark:text-slate-300">
                         {org.role} · {org.division}
                       </p>
-                      <p className="mt-3 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                      <p className="mt-3 text-xs leading-relaxed text-[#475569] dark:text-slate-300/90">
                         {org.description}
                       </p>
                     </Reveal>
@@ -760,9 +810,9 @@ export default function App() {
                   Click View on any row to inspect the original scanned certificate.
                 </p>
               </div>
-              <div className="mt-4 overflow-x-auto rounded-lg border border-slate-900/10 bg-white dark:border-white/10 dark:bg-[#0E1218]">
+              <div className="surface-gradient-card mt-4 overflow-x-auto rounded-lg border border-blue-950/10 dark:border-sky-300/15">
                 <table className="w-full min-w-[680px] text-left text-sm">
-                  <thead className="border-b border-slate-900/10 bg-[#EDF1F6] font-mono text-xs text-[#475569] dark:border-white/10 dark:bg-[#07090D] dark:text-[#94A3B8]">
+                  <thead className="surface-gradient-panel border-b border-blue-950/10 font-mono text-xs text-[#475569] dark:border-sky-300/15 dark:text-slate-300">
                     <tr>
                       <th className="px-4 py-3 font-medium">Date</th>
                       <th className="px-4 py-3 font-medium">Credential Title</th>
@@ -771,9 +821,9 @@ export default function App() {
                       <th className="px-4 py-3 text-right font-medium">File</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-900/10 dark:divide-white/10">
+                  <tbody className="divide-y divide-blue-950/10 dark:divide-sky-300/10">
                     {certifications.map((cert) => (
-                      <tr key={cert.id} className="transition-colors hover:bg-[#F4F6F9] dark:hover:bg-[#141923]">
+                      <tr key={cert.id} className="transition-colors hover:bg-blue-50/70 dark:hover:bg-sky-400/10">
                         <td className="px-4 py-3.5 font-mono text-xs tabular-nums whitespace-nowrap">
                           {cert.dateLabel}
                         </td>
@@ -789,7 +839,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => setActiveCert(cert)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1120] underline underline-offset-4 transition-colors hover:text-[#1D4ED8] whitespace-nowrap dark:text-[#F1F5F9] dark:hover:text-[#60A5FA]"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1120] underline underline-offset-4 transition-colors hover:text-[#1D4ED8] whitespace-nowrap dark:text-[#F1F5F9] dark:hover:text-[#38BDF8]"
                             >
                               <Eye className="h-3.5 w-3.5" />
                               <span>View</span>
@@ -811,11 +861,11 @@ export default function App() {
         {publications.length > 0 && (
           <section
             id="publications"
-            className="no-print border-b border-slate-900/10 bg-[#EDF1F6]/60 py-16 md:py-24 dark:border-white/10 dark:bg-[#0A0D12]"
+            className="no-print section-slide-publications border-b border-slate-900/10 py-16 md:py-24 dark:border-white/10"
           >
             <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-              <Reveal className="border-b border-slate-900/10 pb-8 dark:border-white/10">
-                <p className="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">04. Research &amp; Journal</p>
+              <Reveal className="border-b border-blue-950/10 pb-8 dark:border-sky-300/15">
+                <p className="font-mono text-xs font-semibold text-gradient-accent">04. Research &amp; Journal</p>
                 <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight md:text-4xl">
                   Scientific Publications
                 </h2>
@@ -830,11 +880,11 @@ export default function App() {
                     key={pub.id}
                     as="article"
                     delay={1}
-                    className="rounded-lg border border-slate-900/10 bg-white p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1D4ED8]/45 md:p-8 dark:border-white/10 dark:bg-[#0E1218] dark:hover:border-[#3B82F6]/45"
+                    className="surface-gradient-card rounded-lg border border-blue-950/10 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#2563EB]/45 md:p-8 dark:border-sky-300/15 dark:hover:border-sky-400/50"
                   >
                     <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
                       <div className="max-w-3xl">
-                        <p className="font-mono text-xs text-[#1D4ED8] dark:text-[#60A5FA]">
+                        <p className="font-mono text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
                           {pub.journal} · {pub.volume}
                         </p>
                         <h3 className="mt-2 font-display text-xl font-semibold tracking-tight md:text-2xl">
@@ -848,18 +898,21 @@ export default function App() {
                         href={pub.doiUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-tactile group inline-flex shrink-0 items-center gap-1.5 self-start rounded-md bg-[#2563EB] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#1D4ED8] whitespace-nowrap dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA]"
+                        className="btn-tactile btn-gradient-primary group inline-flex shrink-0 items-center gap-1.5 self-start rounded-md px-4 py-2.5 text-xs font-medium text-white whitespace-nowrap"
                       >
                         <span>Open Journal DOI</span>
                         <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </a>
                     </div>
-                    <p className="mt-5 text-sm leading-relaxed text-[#475569] dark:text-slate-300">
+                    <p className="mt-5 line-clamp-3 text-sm leading-relaxed text-[#475569] dark:text-slate-300">
                       {pub.summary}
                     </p>
-                    <ul className="mt-5 grid gap-3 text-xs text-[#475569] md:grid-cols-3 dark:text-[#94A3B8]">
+                    <ul className="mt-5 grid gap-3 text-xs text-[#475569] md:grid-cols-3 dark:text-slate-300">
                       {pub.highlights.map((h) => (
-                        <li key={h} className="border-t border-slate-900/10 pt-3 dark:border-white/10">
+                        <li
+                          key={h}
+                          className="surface-gradient-panel rounded-md border border-blue-950/10 p-3.5 dark:border-sky-300/15"
+                        >
                           {h}
                         </li>
                       ))}
@@ -872,7 +925,7 @@ export default function App() {
         )}
 
         {/* SECTION 5: CURRICULUM VITAE (EXACT MATCH TO ATTACHED CV PDF) */}
-        <section id="cv" className="py-16 md:py-24">
+        <section id="cv" className="section-slide-cv py-16 md:py-24">
           <div className="mx-auto max-w-[1280px] px-6 md:px-10">
             <div className="no-print flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
               <div>
@@ -881,7 +934,7 @@ export default function App() {
                   Printable A4 CV Sheet
                 </h2>
                 <p className="mt-2 text-sm text-[#475569] dark:text-[#94A3B8]">
-                  Generated directly from this web CV layout and your latest saved data. Download directly as A4 PDF or use browser print.
+                  Generated directly from this web CV layout. Download directly as A4 PDF or use browser print.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
@@ -909,12 +962,19 @@ export default function App() {
             <Reveal className="print-cv-sheet mx-auto max-w-[920px] rounded-lg border border-slate-900/15 bg-white p-6 text-[#0B1120] md:p-12 dark:border-white/15 dark:bg-[#0E1218] dark:text-[#F1F5F9]">
               {/* CV Header */}
               <div className="print-break-avoid flex flex-col items-center gap-5 border-b border-slate-900/15 pb-6 text-center dark:border-white/15">
-                {!cvPhotoError && profile.formalPhoto && (
+                {!cvPhotoError && cvPhotoSrc && (
                   <div className="h-24 w-20 overflow-hidden rounded-md border border-slate-900/15 bg-[#1D4ED8] dark:border-white/20">
                     <img
-                      src={profile.formalPhoto}
+                      src={cvPhotoSrc}
                       alt={`Formal portrait of ${profile.fullName}`}
-                      onError={() => setCvPhotoError(true)}
+                      onError={() => {
+                        const next = getNextImageFallback(cvPhotoSrc, profile.formalPhoto);
+                        if (next) {
+                          setCvPhotoSrc(next);
+                        } else {
+                          setCvPhotoError(true);
+                        }
+                      }}
                       className="h-full w-full object-cover object-top"
                     />
                   </div>
@@ -982,7 +1042,7 @@ export default function App() {
                   <h4 className="border-b border-[#0B1120] pb-1.5 font-display text-sm font-semibold uppercase tracking-[0.12em] text-[#0B1120] dark:border-white/30 dark:text-[#F1F5F9]">
                     Skills &amp; Core Competencies
                   </h4>
-                  <ul className="mt-3.5 space-y-2 leading-relaxed text-[#334155] dark:text-slate-300">
+                  <ul className="mt-3.5 grid gap-x-8 gap-y-2.5 leading-relaxed text-[#334155] md:grid-cols-2 dark:text-slate-300">
                     {profile.cvCompetencies.map((item) => (
                       <li key={item.label} className="print-break-avoid flex items-start gap-2.5">
                         <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]" />
@@ -1198,20 +1258,6 @@ export default function App() {
               </a>
               <button
                 type="button"
-                onClick={() => setDeployOpen(true)}
-                className="underline underline-offset-4 transition-colors hover:text-[#60A5FA]"
-              >
-                Deploy Guide
-              </button>
-              <button
-                type="button"
-                onClick={() => setEditorOpen(true)}
-                className="underline underline-offset-4 transition-colors hover:text-[#60A5FA]"
-              >
-                Edit Data
-              </button>
-              <button
-                type="button"
                 onClick={() => setContactOpen(true)}
                 className="underline underline-offset-4 transition-colors hover:text-[#60A5FA]"
               >
@@ -1227,17 +1273,9 @@ export default function App() {
         </div>
       </footer>
 
-      {/* MODALS & DRAWERS */}
+      {/* MODALS */}
       <ProjectDocModal project={activeProject} onClose={() => setActiveProject(null)} />
       <CertificatePreviewModal certificate={activeCert} onClose={() => setActiveCert(null)} />
-      <DeployGuideModal isOpen={deployOpen} onClose={() => setDeployOpen(false)} />
-      <EditorDrawer
-        isOpen={editorOpen}
-        data={store}
-        onClose={() => setEditorOpen(false)}
-        onChange={handleStoreChange}
-        onReset={handleReset}
-      />
       <ContactModal
         isOpen={contactOpen}
         profile={profile}

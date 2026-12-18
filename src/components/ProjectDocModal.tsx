@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { X, ArrowUpRight, Copy, Check, Printer } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolioData';
 import { SchematicGraphic } from './SchematicGraphic';
+import { getNextImageFallback } from '../utils/imageFallback';
+import { LiteYouTubePlayer, extractYouTubeId } from './LiteYouTubePlayer';
 
 interface ProjectDocModalProps {
   project: ProjectItem | null;
@@ -11,6 +13,7 @@ interface ProjectDocModalProps {
 export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
   const [imgError, setImgError] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [imgSrc, setImgSrc] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
@@ -18,6 +21,18 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
     setActiveIndex(0);
     setCopiedLink(false);
   }, [project?.id]);
+
+  useEffect(() => {
+    setImgError(false);
+    const currentList =
+      project?.gallery && project.gallery.length > 0
+        ? project.gallery
+        : project?.image
+          ? [{ src: project.image, caption: project.imageAlt }]
+          : [];
+    const target = currentList[activeIndex] ?? currentList[0];
+    setImgSrc(target?.src || '');
+  }, [project, activeIndex]);
 
   useEffect(() => {
     if (!project) return;
@@ -60,20 +75,20 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
 
   return (
     <div
-      className="backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#04060A]/80 p-3 backdrop-blur-sm md:p-6"
+      className="backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#060F21]/80 p-3 backdrop-blur-sm md:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-doc-title"
     >
       <div
-        className="modal-enter relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-slate-900/15 bg-white text-[#0B1120] dark:border-white/15 dark:bg-[#0E1218] dark:text-[#F1F5F9]"
+        className="modal-enter surface-gradient-card relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-blue-950/15 text-[#0B1120] dark:border-sky-300/20 dark:text-[#F1F5F9]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-900/10 bg-[#EDF1F6] px-6 py-4 dark:border-white/10 dark:bg-[#07090D]">
+        <div className="surface-gradient-panel flex items-start justify-between gap-4 border-b border-blue-950/10 px-6 py-4 dark:border-sky-300/15">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
-              <span className="text-[#1D4ED8] dark:text-[#60A5FA]">{project.code}</span>
+              <span className="font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">{project.code}</span>
               <span aria-hidden="true">·</span>
               <span>{project.category}</span>
               <span aria-hidden="true">·</span>
@@ -92,7 +107,7 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-900/15 text-[#0B1120] transition-colors hover:bg-[#0B1120] hover:text-white dark:border-white/15 dark:text-[#F1F5F9] dark:hover:bg-white dark:hover:text-[#07090D]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-blue-950/15 text-[#0B1120] transition-colors hover:bg-[#0B1120] hover:text-white dark:border-sky-300/20 dark:text-[#F1F5F9] dark:hover:bg-white dark:hover:text-[#0B1528]"
             aria-label="Close project documentation"
           >
             <X className="h-5 w-5" />
@@ -100,23 +115,31 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
         </div>
 
         <div className="overflow-y-auto px-6 py-6 md:px-8 md:py-8">
-          <div className="overflow-hidden rounded-md border border-slate-900/10 bg-[#07090D] dark:border-white/10">
+          <div className="overflow-hidden rounded-md border border-blue-950/10 bg-[#0B162C] dark:border-sky-300/15">
             <div className="flex aspect-video w-full items-center justify-center overflow-hidden">
-              {activeMedia && !imgError ? (
+              {activeMedia && imgSrc && !imgError ? (
                 <img
-                  key={activeMedia.src}
-                  src={activeMedia.src}
+                  key={imgSrc}
+                  src={imgSrc}
                   alt={activeMedia.caption}
                   referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="media-fade-enter h-full w-full object-contain"
+                  decoding="async"
+                  onError={() => {
+                    const next = getNextImageFallback(imgSrc, activeMedia.src);
+                    if (next) {
+                      setImgSrc(next);
+                    } else {
+                      setImgError(true);
+                    }
+                  }}
+                  className="media-fade-enter max-h-full max-w-full object-contain"
                 />
               ) : (
                 <SchematicGraphic type={project.schematicType} code={project.code} title={project.title} />
               )}
             </div>
             {activeMedia && (
-              <div className="flex items-center justify-between gap-4 border-t border-white/10 bg-[#0E1218] px-4 py-2.5 font-mono text-xs text-slate-300">
+              <div className="flex items-center justify-between gap-4 border-t border-sky-300/15 bg-[#101F3A] px-4 py-2.5 font-mono text-xs text-slate-300">
                 <span className="truncate">{activeMedia.caption}</span>
                 {gallery.length > 1 && (
                   <span className="shrink-0 tabular-nums text-slate-400">
@@ -139,10 +162,10 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
                       setImgError(false);
                       setActiveIndex(idx);
                     }}
-                    className={`aspect-[4/3] overflow-hidden rounded-md border bg-[#07090D] transition-all ${
+                    className={`aspect-[4/3] overflow-hidden rounded-md border bg-[#0B162C] transition-all ${
                       isSelected
-                        ? 'border-[#3B82F6] opacity-100 ring-1 ring-[#3B82F6]'
-                        : 'border-slate-900/10 opacity-65 hover:opacity-100 dark:border-white/10'
+                        ? 'border-[#38BDF8] opacity-100 ring-1 ring-[#38BDF8]'
+                        : 'border-blue-950/10 opacity-65 hover:opacity-100 dark:border-sky-300/15'
                     }`}
                     aria-label={`View photo ${idx + 1}: ${item.caption}`}
                   >
@@ -154,6 +177,30 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
                   </button>
                 );
               })}
+            </div>
+          )}
+
+          {project.videoUrl && extractYouTubeId(project.videoUrl) && (
+            <div className="mt-6 overflow-hidden rounded-md border border-blue-950/10 bg-[#0B162C] dark:border-sky-300/15">
+              <div className="flex items-center justify-between gap-3 border-b border-sky-300/15 bg-[#101F3A] px-4 py-2.5">
+                <span className="font-mono text-xs font-medium text-[#38BDF8]">
+                  Project Video Demonstration
+                </span>
+                <a
+                  href={project.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 transition-colors hover:text-white whitespace-nowrap"
+                >
+                  <span>Open on YouTube</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+              <LiteYouTubePlayer
+                videoId={extractYouTubeId(project.videoUrl)}
+                title={`${project.title} — Video Demonstration`}
+                fallbackImage={project.image}
+              />
             </div>
           )}
 
@@ -189,8 +236,8 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-lg border border-slate-900/10 bg-[#EDF1F6]/70 dark:border-white/10 dark:bg-[#07090D]/80">
-                <div className="border-b border-slate-900/10 px-4 py-3 font-mono text-xs text-[#475569] dark:border-white/10 dark:text-[#94A3B8]">
+              <div className="surface-gradient-panel overflow-hidden rounded-lg border border-blue-950/10 dark:border-sky-300/15">
+                <div className="border-b border-blue-950/10 px-4 py-3 font-mono text-xs text-[#475569] dark:border-sky-300/15 dark:text-[#94A3B8]">
                   Technical Specifications
                 </div>
                 <dl className="divide-y divide-slate-900/10 dark:divide-white/10">
@@ -238,9 +285,9 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
                 {project.architecturePhases.map((phase, index) => (
                   <li
                     key={phase.title}
-                    className="rounded-md border border-slate-900/10 bg-[#F4F6F9] p-4 dark:border-white/10 dark:bg-[#141923]"
+                    className="surface-gradient-panel rounded-md border border-blue-950/10 p-4 dark:border-sky-300/15"
                   >
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
                       0{index + 1}.
                     </span>
                     <h4 className="mt-1.5 font-display text-sm font-semibold text-[#0B1120] dark:text-[#F1F5F9]">
@@ -257,9 +304,9 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
                 {project.architectureSteps.map((step, index) => (
                   <li
                     key={step}
-                    className="rounded-md border border-slate-900/10 bg-[#F4F6F9] p-4 dark:border-white/10 dark:bg-[#141923]"
+                    className="surface-gradient-panel rounded-md border border-blue-950/10 p-4 dark:border-sky-300/15"
                   >
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
                       Phase 0{index + 1}
                     </span>
                     <p className="mt-2 text-xs leading-relaxed text-[#475569] dark:text-slate-300">{step}</p>
@@ -270,15 +317,15 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
           </div>
 
           {project.contributions && project.contributions.length > 0 && (
-            <div className="mt-10 border-t border-slate-900/10 pt-8 dark:border-white/10">
+            <div className="mt-10 border-t border-blue-950/10 pt-8 dark:border-sky-300/15">
               <h3 className="font-display text-lg font-semibold tracking-tight">Engineering Contributions</h3>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 {project.contributions.map((item, idx) => (
                   <div
                     key={item.title}
-                    className="rounded-md border border-slate-900/10 bg-[#F4F6F9] p-5 dark:border-white/10 dark:bg-[#141923]"
+                    className="surface-gradient-panel rounded-md border border-blue-950/10 p-5 dark:border-sky-300/15"
                   >
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#60A5FA]">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D4ED8] dark:text-[#38BDF8]">
                       0{idx + 1}.
                     </span>
                     <h4 className="mt-1.5 font-display text-sm font-semibold text-[#0B1120] dark:text-[#F1F5F9]">
@@ -316,7 +363,7 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/10 bg-[#EDF1F6] px-6 py-4 dark:border-white/10 dark:bg-[#07090D]">
+        <div className="surface-gradient-panel flex flex-wrap items-center justify-between gap-3 border-t border-blue-950/10 px-6 py-4 dark:border-sky-300/15">
           <div className="flex flex-wrap items-center gap-3">
             {actionUrl ? (
               <>
@@ -324,7 +371,7 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
                   href={actionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#2563EB] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#1D4ED8] whitespace-nowrap dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA]"
+                  className="btn-gradient-primary inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-medium text-white whitespace-nowrap"
                 >
                   <span>{actionLabel}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -332,9 +379,9 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
                 <button
                   type="button"
                   onClick={handleCopyUrl}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-900/15 bg-white px-4 py-2 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-[#3B82F6]"
+                  className="inline-flex items-center gap-2 rounded-md border border-blue-950/15 bg-white px-4 py-2 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] whitespace-nowrap dark:border-sky-300/20 dark:bg-[#152645] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8]"
                 >
-                  {copiedLink ? <Check className="h-3.5 w-3.5 text-[#3B82F6]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedLink ? <Check className="h-3.5 w-3.5 text-[#38BDF8]" /> : <Copy className="h-3.5 w-3.5" />}
                   <span>{copiedLink ? 'Link Copied' : 'Copy Link'}</span>
                 </button>
               </>
@@ -348,7 +395,7 @@ export function ProjectDocModal({ project, onClose }: ProjectDocModalProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-md border border-slate-900/15 bg-white px-4 py-2 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] whitespace-nowrap dark:border-white/15 dark:bg-[#141923] dark:text-[#F1F5F9] dark:hover:border-[#3B82F6]"
+            className="inline-flex items-center gap-2 rounded-md border border-blue-950/15 bg-white px-4 py-2 text-xs font-medium text-[#0B1120] transition-colors hover:border-[#1D4ED8] whitespace-nowrap dark:border-sky-300/20 dark:bg-[#152645] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8]"
           >
             <Printer className="h-3.5 w-3.5" />
             <span>Print Page</span>

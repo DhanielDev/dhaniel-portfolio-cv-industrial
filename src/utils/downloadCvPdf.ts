@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { PortfolioStore } from '../data/portfolioData';
+import { getNextImageFallback } from './imageFallback';
 
 const PAGE_W = 210;
 const PAGE_H = 297;
@@ -16,19 +17,33 @@ const COLOR_ACCENT: [number, number, number] = [29, 78, 216]; // #1D4ED8
 const COLOR_DOT: [number, number, number] = [37, 99, 235]; // #2563EB
 const COLOR_RULE: [number, number, number] = [203, 213, 225]; // #CBD5E1
 
+function loadImageElement(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Image load failed'));
+    img.src = url;
+  });
+}
+
 async function loadCroppedPortraitDataUrl(
   src: string,
   targetRatio = 4 / 4.8
 ): Promise<string | null> {
   if (!src) return null;
   try {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    await new Promise<void>((resolve, reject) => {
-      img.onload = () => resolve();
-      img.onerror = () => reject(new Error('Image load failed'));
-      img.src = src;
-    });
+    let candidate: string | null = src;
+    let img: HTMLImageElement | null = null;
+    while (candidate) {
+      try {
+        img = await loadImageElement(candidate);
+        break;
+      } catch {
+        candidate = getNextImageFallback(candidate, src);
+      }
+    }
+    if (!img) return null;
 
     const natW = img.naturalWidth || img.width;
     const natH = img.naturalHeight || img.height;
@@ -49,7 +64,7 @@ async function loadCroppedPortraitDataUrl(
       sy = 0; // align top like CSS object-top
     }
 
-    const outW = 360;
+    const outW = 720;
     const outH = Math.round(outW / targetRatio);
     const canvas = document.createElement('canvas');
     canvas.width = outW;
@@ -57,11 +72,13 @@ async function loadCroppedPortraitDataUrl(
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, outW, outH);
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
 
-    return canvas.toDataURL('image/jpeg', 0.92);
+    return canvas.toDataURL('image/jpeg', 0.96);
   } catch {
     return null;
   }

@@ -50,6 +50,18 @@ export interface ProjectItem {
   architecturePhases?: ProjectDocSection[];
   contributions?: ProjectDocSection[];
   featured?: boolean;
+  videoUrl?: string;
+}
+
+export interface VideoDemoItem {
+  id: string;
+  code: string;
+  title: string;
+  year: string;
+  category: string;
+  description: string;
+  youtubeUrl: string;
+  fallbackImage?: string;
 }
 
 export interface ExperienceItem {
@@ -135,6 +147,8 @@ export interface ProfileData {
   heroImage: string;
   formalPhoto: string;
   introParagraph: string;
+  aboutSummary: string;
+  aboutHighlights: { tag: string; title: string; summary: string }[];
   aboutParagraphs: string[];
   cvProfileParagraphs: string[];
   cvCompetencies: { label: string; detail: string }[];
@@ -152,9 +166,10 @@ export interface PortfolioStore {
   certifications: CertificationItem[];
   skills: SkillGroup[];
   languages: { name: string; level: string }[];
+  videos: VideoDemoItem[];
 }
 
-export const STORAGE_KEY = 'robotics_portfolio_cv_store_en_v15';
+export const STORAGE_KEY = 'robotics_portfolio_cv_store_en_v17';
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
   profile: {
@@ -176,7 +191,31 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
     heroImage: '/assets/aistudio/Polished_Blue_Uniform_ID_Portrait_a65736a6.png',
     formalPhoto: '/assets/aistudio/Polished_Blue_Uniform_ID_Portrait_a65736a6.png',
     introParagraph:
-      'Robotics Engineering Technology graduate from Politeknik Negeri Batam with a 3.77/4.00 GPA. Experienced in Testing Engineering within electronics manufacturing, with strong capabilities in electrical troubleshooting, 3D mechanical design, PCB design, and embedded system programming.\n\nHands-on experience developing microcontroller-based systems, testing electronic assemblies, modeling mechanical components in SolidWorks, and designing circuit boards in KiCad.',
+      'Robotics Engineering Technology graduate from Politeknik Negeri Batam (GPA 3.77/4.00). Experienced in Testing Engineering, industrial electrical troubleshooting, SolidWorks 3D CAD, KiCad PCB layout, embedded control systems, Machine Learning, C#, C, C++, Python programming, and Schneider PLC.',
+    aboutSummary:
+      'Engineering graduate focused on systematic design, testing, root-cause analysis, and end-to-end hardware–software integration across industrial automation and marine robotics.',
+    aboutHighlights: [
+      {
+        tag: 'Testing Engineering',
+        title: 'PT SIIX Electronics Indonesia',
+        summary: 'PCBA, FCT & ICT verification, tester maintenance, Digital Work Instruction UI, and ESD wrist-strap monitoring.'
+      },
+      {
+        tag: 'Electrical Systems',
+        title: 'PT Wira Penta Kencana',
+        summary: 'Heavy equipment electrical troubleshooting and 3-phase motor control panel maintenance for conveyor lines.'
+      },
+      {
+        tag: 'Marine Robotics',
+        title: 'Barelang Marine Robotic Team',
+        summary: 'Led AUV & ROV electrical architecture, thruster control, and underwater field trials at KKCTBN, KRBAI & SAUVC.'
+      },
+      {
+        tag: 'Design, PLC & AI',
+        title: 'CAD · PCB · PLC · ML',
+        summary: '3D SolidWorks CAD, KiCad PCBs, Schneider PLC automation, Machine Learning, and C#, C, C++ & Python systems.'
+      }
+    ],
     aboutParagraphs: [
       'I am a Robotics Engineering Technology graduate from Politeknik Negeri Batam with a 3.77/4.00 GPA and practical background across Testing Engineering and Electrical Engineering. Through my experience in electronics manufacturing at PT SIIX Electronics Indonesia, I contributed to electronic device testing and troubleshooting, preventive maintenance, tester inspection, and monitoring solutions aimed at improving production line efficiency.',
       'I also completed an electrical engineering internship (PKL) at PT Wira Penta Kencana within the Electrical Division. My work involved inspecting, maintaining, and troubleshooting heavy equipment electrical systems as well as three-phase electric motor control systems for granite processing and conveyor operations. This included control panel inspection, electrical wiring, three-phase induction motor maintenance, and motor rewinding.',
@@ -213,7 +252,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       },
       {
         label: 'Programming & Embedded Systems',
-        detail: 'Proficient in C, C++, and Python for embedded systems, robotics, automation, and control applications.'
+        detail: 'Proficient in C#, C, C++, and Python for embedded systems, robotics, automation, and control applications.'
       },
       {
         label: 'Microcontroller & IoT Development',
@@ -221,7 +260,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       },
       {
         label: 'Automation & Control Systems',
-        detail: 'Knowledgeable in PID control, sensor/actuator integration, data acquisition, signal processing, and real-time control systems.'
+        detail: 'Knowledgeable in Schneider PLC programming, PID control, sensor/actuator integration, data acquisition, signal processing, and real-time control systems.'
       },
       {
         label: 'Communication & Data Processing',
@@ -236,8 +275,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         detail: 'Proficient in SolidWorks for 3D modeling, part design, assembly modeling, and 2D engineering drawings.'
       },
       {
-        label: 'AI & Innovative Engineering',
-        detail: 'Capable of developing and implementing innovative robotics, automation, and artificial intelligence (AI) projects.'
+        label: 'Machine Learning & AI Engineering',
+        detail: 'Capable of developing and implementing Machine Learning, robotics, automation, and artificial intelligence (AI) projects.'
       },
       {
         label: 'PCB Design & Schematic Development',
@@ -247,21 +286,18 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
     principles: [
       {
         index: '01',
-        title: 'Testing Engineering & Troubleshooting',
-        detail:
-          'Conducting electronic device testing, tester inspection, fault analysis, preventive maintenance, and systematic troubleshooting to ensure the functionality and reliability of production equipment.'
+        title: 'Testing & Troubleshooting',
+        detail: 'PCBA testing, fault root-cause analysis, and preventive maintenance to keep production testers reliable.'
       },
       {
         index: '02',
         title: 'Mechanical & PCB Design',
-        detail:
-          'Creating 3D mechanical designs, part modeling, and assemblies in SolidWorks, as well as designing schematics and PCB layouts in KiCad for electronic systems and functional prototypes.'
+        detail: '3D SolidWorks assemblies alongside schematic capture and multi-layer PCB layouts in KiCad.'
       },
       {
         index: '03',
-        title: 'Embedded Systems & Programming',
-        detail:
-          'Developing microcontroller-based systems using C, C++, C#, and Python. Experienced in sensor and actuator integration, control systems, device communication, and IoT-based monitoring applications.'
+        title: 'Embedded, PLC & Machine Learning',
+        detail: 'C#, C, C++ & Python programming, Schneider PLC automation, PID control, Machine Learning, and IoT monitoring.'
       }
     ],
     metrics: [
@@ -302,14 +338,16 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       imageAlt: 'Barelang Marine Robotic Team AUV beside the pool prior to SAUVC 2025 trials',
       imagePosition: 'center',
       gallery: [
-        { src: '/assets/portfolio/sauvc_poolside.jpg', caption: 'BMRT AUV prepared for poolside deployment' },
-        { src: '/assets/portfolio/sauvc_closeup.jpg', caption: 'Structural frame and sealed electronics enclosures' },
-        { src: '/assets/portfolio/sauvc_underwater.jpg', caption: 'Autonomous navigation testing underwater' },
-        { src: '/assets/portfolio/sauvc_tuning.jpg', caption: 'Field control tuning and inspection with the team' },
-        { src: '/assets/portfolio/sauvc_cad.jpg', caption: '3D SolidWorks CAD render of the SAUVC AUV frame' }
+        { src: '/assets/portfolio/sauvc_poolside.jpeg', caption: 'BMRT AUV prepared for poolside deployment' },
+        { src: '/assets/portfolio/sauvc_closeup.png', caption: 'Structural frame and sealed electronics enclosures' },
+        { src: '/assets/portfolio/sauvc_underwater.jpeg', caption: 'Autonomous navigation testing underwater' },
+        { src: '/assets/portfolio/sauvc_tuning.jpeg', caption: 'Field control tuning and inspection with the team' },
+        { src: '/assets/portfolio/sauvc_cad.jpeg', caption: 'Ceremony SAUVC 2025' }
+        
       ],
       schematicType: 'edge',
       featured: true,
+      videoUrl: 'https://youtu.be/K5H8hG99U-Q?si=sCpWhOGRwqnfGI5C',
       specs: [
         { label: 'Competition', value: 'Singapore Autonomous Underwater Vehicle Challenge (SAUVC) 2025' },
         { label: 'Achievement', value: '6th Place Overall' },
@@ -405,14 +443,14 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       imageAlt: 'Internal wiring and 4-channel relay module inside the ESD Wrist Strap monitoring unit',
       imagePosition: 'center',
       gallery: [
-        { src: '/assets/portfolio/esd_wiring.jpg', caption: 'Internal 4-channel relay, PSU, and step-down wiring' },
-        { src: '/assets/portfolio/esd_lamp.jpg', caption: 'Production tower lamp indicating NG / Running / Standby' },
-        { src: '/assets/portfolio/esd_module.jpg', caption: 'Installed enclosure showing active green & red status LEDs' },
-        { src: '/assets/portfolio/esd_dash_running.jpg', caption: 'Web ESD Monitor — Green Running state' },
-        { src: '/assets/portfolio/esd_dash_standby.jpg', caption: 'Web ESD Monitor — Yellow Standby state' },
-        { src: '/assets/portfolio/esd_dash_ng.jpg', caption: 'Web ESD Monitor — Red NG Alarm state' },
-        { src: '/assets/portfolio/esd_schematic.jpg', caption: '220V AC–24V DC wiring schematic and CAD concept' },
-        { src: '/assets/portfolio/esd_cad.jpg', caption: 'SolidWorks 3D enclosure design (144 × 122 mm)' }
+        { src: '/assets/portfolio/esd_wiring.png', caption: 'Module ESD' },
+        { src: '/assets/portfolio/esd_lamp.jpeg', caption: 'Production tower lamp indicating NG / Running / Standby' },
+        { src: '/assets/portfolio/esd_module.jpeg', caption: 'Wiring Electrical' },
+        { src: '/assets/portfolio/esd_dash_running.jpeg', caption: 'Web ESD Monitor — Green Running state' },
+        { src: '/assets/portfolio/esd_dash_standby.jpeg', caption: 'Web ESD Monitor — Yellow Standby state' },
+        { src: '/assets/portfolio/esd_dash_ng.jpeg', caption: 'Web ESD Monitor — Red NG Alarm state' },
+        { src: '/assets/portfolio/esd_schematic.png', caption: '220V AC–24V DC wiring schematic and CAD concept' },
+        { src: '/assets/portfolio/esd_cad.jpeg', caption: 'Setup ESD' }
       ],
       schematicType: 'edge',
       specs: [
@@ -602,16 +640,21 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'Project Management',
         'Team Leadership'
       ],
-      image: '/assets/portfolio/krbai_team.jpg',
+      image: '/assets/portfolio/juara2.jpeg',
       imageAlt: 'BMRT team holding the 2nd Place Regional award at KRI 2024 KRBAI',
       imagePosition: 'top',
       gallery: [
-        { src: '/assets/portfolio/krbai_team.jpg', caption: 'BMRT awarded 2nd Place Regional at KRI 2024' },
-        { src: '/assets/portfolio/krbai_winner.jpg', caption: 'Dhaniel with the KRBAI 2nd Place plaque at UMS Surakarta' },
-        { src: '/assets/portfolio/krbai_robot.jpg', caption: 'Modular yellow underwater robot Bumblebee beside the competition pool' },
-        { src: '/assets/portfolio/krbai_underwater.jpg', caption: 'Buoyancy and submerged motion testing' }
+        { src: '/assets/portfolio/juara2.jpeg', caption: 'BMRT awarded 2nd Place Regional at KRI 2024' },
+        { src: '/assets/portfolio/krbai_winner.jpeg', caption: 'Dhaniel with the KRBAI 2nd Place plaque at UMS Surakarta' },
+        { src: '/assets/portfolio/krbai_robot.jpeg', caption: 'Modular yellow underwater robot canary evo beside the competition pool' },
+        { src: '/assets/portfolio/krbai_underwater.jpeg', caption: 'Robot Canary EVO' },
+        { src: '/assets/portfolio/krbai.jpeg', caption: 'Presentation to company' },
+        { src: '/assets/portfolio/krbai_team.jpeg', caption: 'Design use Solidworks' },
+        { src: '/assets/portfolio/meeting.jpeg', caption: 'Discussion with team' },
+        { src: '/assets/portfolio/research.jpeg', caption: 'research' },
       ],
       schematicType: 'edge',
+      videoUrl: 'https://youtu.be/SqlAWlNXsFw?si=xmFkjfaJHVGgp4c5',
       specs: [
         { label: 'Competition', value: 'Kontes Robot Indonesia (KRI) 2024 · KRBAI Division' },
         { label: 'Location', value: 'Universitas Muhammadiyah Surakarta (UMS) · Surakarta, Central Java' },
@@ -707,15 +750,17 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'Marine Electronics',
         'System Testing'
       ],
-      image: '/assets/portfolio/kkctbn_boat.jpg',
+      image: '/assets/portfolio/juara1.jpeg',
       imageAlt: 'Dhaniel alongside the Autonomous Tourism Surface Vehicle prototype at KKCTBN 2023',
       imagePosition: 'top',
       gallery: [
-        { src: '/assets/portfolio/kkctbn_boat.jpg', caption: 'Autonomous Tourism Surface Vehicle (ATSV) prototype at KKCTBN 2023' },
-        { src: '/assets/portfolio/kkctbn_lake.jpg', caption: 'Performance and navigation trials on the Universitas Indonesia lake' },
-        { src: '/assets/portfolio/kkctbn_team.jpg', caption: 'Barelang Marine Robotic Team on site at Universitas Indonesia' }
+        { src: '/assets/portfolio/kkctbn_boat1.jpeg', caption: 'Autonomous Tourism Surface Vehicle (ATSV) prototype at KKCTBN 2023' },
+        { src: '/assets/portfolio/kkctbn_boat2.jpeg', caption: 'Ship Barelang Madani' },
+        { src: '/assets/portfolio/kkctbn_boat3.jpeg', caption: 'Barelang Marine Robotic Team on site at Universitas Indonesia' },
+        { src: '/assets/portfolio/robotics.jpeg', caption: 'second place achievments' }
       ],
       schematicType: 'warehouse',
+      videoUrl: 'https://youtu.be/TOe6uROhx-0?si=LC0qHVZpLbSZrmyk',
       specs: [
         { label: 'Competition', value: '2023 National Unmanned Fast Boat Competition (KKCTBN)' },
         { label: 'Division', value: 'Manufacturing & Performance of ATSV Prototype' },
@@ -823,12 +868,12 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'Electrical Testing',
         'Troubleshooting'
       ],
-      image: '/assets/portfolio/auv_sunset.jpg',
+      image: '/assets/portfolio/sauvc263.jpeg',
       imageAlt: 'Remotely Operated Underwater Vehicle (ROV) assembled with aluminum frame and brushless thrusters',
       imagePosition: 'center',
       gallery: [
-        { src: '/assets/portfolio/auv_sunset.jpg', caption: 'Completed underwater ROV unit with frame and thrusters' },
-        { src: '/assets/portfolio/auv_wiring.jpg', caption: 'Internal modular wiring inside sealed acrylic cylinder enclosure' }
+        { src: '/assets/portfolio/sauvc26.jpeg', caption: 'Completed underwater ROV unit with frame and thrusters' },
+        { src: '/assets/portfolio/sauvc262.jpeg', caption: 'Testing ROV' }
       ],
       schematicType: 'infra',
       specs: [
@@ -915,12 +960,13 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       impact:
         'Delivered a manufacturing-ready board with clear silkscreen labeling and accessible test points for straightforward soldering and validation.',
       stack: ['KiCad', 'Schematic Capture', 'PCB Layout', '3D PCB Viewer', 'Power Electronics'],
-      image: '/assets/portfolio/kicad_pcb_3d.jpg',
+      image: '/assets/portfolio/PCB_3d.jpeg',
       imageAlt: '3D render of custom DNL01 printed circuit board designed in KiCad',
       imagePosition: 'center',
       gallery: [
-        { src: '/assets/portfolio/kicad_pcb_3d.jpg', caption: '3D board view of DNL01 with terminal blocks & transformer' },
-        { src: '/assets/portfolio/kicad_pcb_layout.jpg', caption: 'Multi-layer copper routing layout for DNL02 in KiCad' }
+        { src: '/assets/portfolio/PCB_3d.jpeg', caption: '3D board PCB view of DNL01 ' },
+        { src: '/assets/portfolio/footprint.png', caption: 'Design Schematic Footprint' },
+        { src: '/assets/portfolio/aktual_PCB.jpeg', caption: 'Aktual Design PCB' },
       ],
       schematicType: 'cnc',
       specs: [
@@ -969,15 +1015,16 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'DC Motor Integration',
         'Differential Drive'
       ],
-      image: '/assets/portfolio/robot_hockey_board.jpg',
+      image: '/assets/portfolio/robot_hockey.jpeg',
       imageAlt: 'Dhaniel inspecting the controller board mounted on the autonomous Hockey Robot chassis',
       imagePosition: 'top',
       gallery: [
-        { src: '/assets/portfolio/robot_hockey_board.jpg', caption: 'Controller board inspection on the autonomous Hockey Robot unit' },
-        { src: '/assets/portfolio/robot_hockey.jpg', caption: 'Assembled physical autonomous Hockey Robot prototype' },
-        { src: '/assets/portfolio/robot_hockey_cad.jpg', caption: '3D CAD chassis and differential-drive wheel layout model' }
+        { src: '/assets/portfolio/robot_hockey.jpeg', caption: 'Controller board inspection on the autonomous Hockey Robot unit' },
+        { src: '/assets/portfolio/robot_hockey1.jpeg', caption: 'Assembled physical autonomous Hockey Robot prototype' },
+        { src: '/assets/portfolio/robot_hockey2.jpeg', caption: 'Robot Hockey' }
       ],
       schematicType: 'cnc',
+      videoUrl: 'https://youtu.be/96r9oRbHEBs',
       specs: [
         { label: 'Drive System', value: 'Wheeled Differential Drive' },
         { label: 'Chassis', value: 'Custom-Cut Acrylic Plate Assembly' },
@@ -1073,12 +1120,15 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       impact:
         'Successfully restored the 2.2 kW 3-phase induction motor to safe, stable, and normal operating performance.',
       stack: ['3-Phase Induction Motor', 'Motor Rewinding', 'Fault Inspection', 'Electrical Testing'],
-      image: '/assets/portfolio/motor_rewinding_1.jpg',
+      image: '/assets/portfolio/dinamo_1.jpg',
       imageAlt: 'Copper stator coils of the 2.2 kW 3-phase Branco induction motor during rewinding',
       imagePosition: 'center',
       gallery: [
-        { src: '/assets/portfolio/motor_rewinding_1.jpg', caption: 'Copper coil arrangement inside stator slots' },
-        { src: '/assets/portfolio/motor_rewinding_2.jpg', caption: 'Completed stator winding and end-turn lacing' }
+        { src: '/assets/portfolio/dinamo_2.jpeg', caption: 'Copper coil arrangement inside stator slots' },
+        { src: '/assets/portfolio/dinamo_3.jpeg', caption: 'Completed stator winding and end-turn lacing' },
+        { src: '/assets/portfolio/dinamo_4.jpeg', caption: 'Copper coil arrangement inside stator slots' },
+        { src: '/assets/portfolio/dinamo_5.jpeg', caption: 'Copper coil arrangement inside stator slots' },
+        { src: '/assets/portfolio/dinamo_1.jpeg', caption: 'Copper coil arrangement inside stator slots' },
       ],
       schematicType: 'infra',
       specs: [
@@ -1392,13 +1442,13 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       ]
     },
     {
-      category: 'Robotics, Embedded & IoT',
+      category: 'Robotics, Embedded & PLC',
       items: [
         'AUV & ROV Systems',
+        'Schneider PLC',
         'ESP32 & Arduino IDE',
         'PID Control & Sensors/Actuators',
-        'MQTT & WebSocket',
-        'Data Acquisition (DAQ)'
+        'MQTT, WebSocket & DAQ'
       ]
     },
     {
@@ -1412,19 +1462,94 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
       ]
     },
     {
-      category: 'CAD, PCB, Programming & AI',
+      category: 'CAD, PCB, Programming & ML',
       items: [
         'SolidWorks (3D / 2D)',
         'KiCad PCB & Schematic',
-        'C, C++, C#, Python',
-        'Web Development (DWI)',
-        'IBM Granite & Onshape'
+        'C#, C, C++, Python',
+        'Machine Learning & Computer Vision',
+        'Web Development (DWI) & Onshape'
       ]
     }
   ],
   languages: [
     { name: 'Indonesian', level: 'Native proficiency (spoken and written)' },
     { name: 'English', level: 'Upper-intermediate proficiency (spoken and written)' }
+  ],
+  videos: [
+    {
+      id: 'vid-sauvc-2025',
+      code: 'VID-01',
+      title: 'Project SAUVC 2025',
+      year: '2025',
+      category: 'AUV · Singapore',
+      description:
+        'Autonomous Underwater Vehicle (AUV) poolside trials and underwater mission testing at SAUVC 2025 in Singapore.',
+      youtubeUrl: 'https://youtu.be/K5H8hG99U-Q?si=sCpWhOGRwqnfGI5C',
+      fallbackImage: '/assets/portfolio/sauvc_underwater.jpg'
+    },
+    {
+      id: 'vid-roboboat-mrt',
+      code: 'VID-02',
+      title: 'Project Roboboat MRT Purvi Evo Polibatam',
+      year: '2026',
+      category: 'Roboboat · Polibatam',
+      description: '',
+      youtubeUrl: 'https://youtu.be/hmPTkD-8OLM?si=BSrswkf4sUJz11xn'
+    },
+    {
+      id: 'vid-kri-2024',
+      code: 'VID-03',
+      title: 'Project KRI 2024 KRBAI',
+      year: '2024',
+      category: 'KRBAI · UMS Surakarta',
+      description:
+        'Bumblebee AUV pool runs and autonomous underwater competition performance at KRI 2024 KRBAI Division.',
+      youtubeUrl: 'https://youtu.be/SqlAWlNXsFw?si=xmFkjfaJHVGgp4c5',
+      fallbackImage: '/assets/portfolio/krbai_underwater.jpg'
+    },
+    {
+      id: 'vid-kkctbn-2023',
+      code: 'VID-04',
+      title: 'Project KKCTBN 2023',
+      year: '2023',
+      category: 'ATSV · Universitas Indonesia',
+      description:
+        'Autonomous Tourism Surface Vehicle (ATSV) lake trials, T500 azimuth propulsion, and YOLOv5 obstacle avoidance.',
+      youtubeUrl: 'https://youtu.be/TOe6uROhx-0?si=LC0qHVZpLbSZrmyk',
+      fallbackImage: '/assets/portfolio/kkctbn_lake.jpg'
+    },
+    {
+      id: 'vid-kri-2023',
+      code: 'VID-05',
+      title: 'Project KRI 2023 KRBAI',
+      year: '2023',
+      category: 'KRBAI · Underwater Robotics',
+      description:
+        'Autonomous underwater robot testing and mission execution during Kontes Robot Bawah Air Indonesia (KRBAI) 2023.',
+      youtubeUrl: 'https://youtu.be/XixrXhVBHMU?si=7F160JDw6rbUbFZr',
+      fallbackImage: '/assets/portfolio/krbai_robot.jpg'
+    },
+    {
+      id: 'vid-ur-manipulator',
+      code: 'VID-06',
+      title: 'Robot Manipulator Universal Robots',
+      year: '2024',
+      category: 'Industrial Manipulator',
+      description:
+        'Collaborative 6-axis industrial robotic arm programming, kinematics control, and automated motion demonstration.',
+      youtubeUrl: 'https://youtu.be/gBGO1WkhKbI?si=Zdrk3UfjlmaX3i2r'
+    },
+    {
+      id: 'vid-Robot_Hockey',
+      code: 'VID-07',
+      title: 'Robot Hockey',
+      year: '2022',
+      category: 'Robotics',
+      description:
+        'Robots Hockey Football',
+      youtubeUrl: 'https://youtu.be/96r9oRbHEBs'
+    }
   ]
 };
 
