@@ -439,7 +439,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioStore = {
         'SolidWorks',
         'Web Dashboard'
       ],
-      image: '/assets/portfolio/esd_wiring.jpeg',
+      image: '/assets/portfolio/esd_wiring.png',
       imageAlt: 'Internal wiring and 4-channel relay module inside the ESD Wrist Strap monitoring unit',
       imagePosition: 'center',
       gallery: [
